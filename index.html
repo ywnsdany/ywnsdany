@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grove Menu | منيو قروف</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --grove-green: #4a5d3a;
+            --grove-light-green: #6b7c5a;
+            --grove-dark-green: #3a4a2a;
+            --grove-cream: #f5f3f0;
+            --grove-gold: #d4af37;
+            --grove-text: #2c2c2c;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--grove-cream) 0%, #e8e5e0 100%);
+            color: var(--grove-text);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header */
+        .header {
+            background: var(--grove-green);
+            color: white;
+            padding: 30px 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="2" fill="rgba(255,255,255,0.1)"/></svg>') repeat;
+            opacity: 0.3;
+        }
+
+        .header-content {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .logo {
+            font-size: 3rem;
+            font-weight: bold;
+            letter-spacing: 2px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .tagline {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            margin-top: 5px;
+        }
+
+        .hours {
+            text-align: center;
+            background: rgba(255,255,255,0.1);
+            padding: 15px 20px;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+        }
+
+        /* Navigation */
+        .nav {
+            background: var(--grove-dark-green);
+            padding: 15px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .nav-list {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            list-style: none;
+            flex-wrap: wrap;
+        }
+
+        .nav-item {
+            cursor: pointer;
+            padding: 12px 24px;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+            color: white;
+            font-weight: 500;
+            font-size: 1rem;
+        }
+
+        .nav-item:hover,
+        .nav-item.active {
+            background: var(--grove-gold);
+            color: var(--grove-dark-green);
+            transform: translateY(-2px);
+        }
+
+        /* Menu Section */
+        .menu-section {
+            padding: 60px 0;
+            min-height: 80vh;
+        }
+
+        .menu-section.hidden {
+            display: none;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2.5rem;
+            color: var(--grove-green);
+            margin-bottom: 50px;
+            position: relative;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 3px;
+            background: var(--grove-gold);
+            border-radius: 2px;
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+        }
+
+        .menu-item {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .menu-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.1), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .menu-item:hover::before {
+            left: 100%;
+        }
+
+        .menu-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+        }
+
+        .item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .item-name {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: var(--grove-green);
+        }
+
+        .item-price {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: var(--grove-gold);
+            background: var(--grove-cream);
+            padding: 8px 15px;
+            border-radius: 20px;
+            transition: transform 0.3s ease;
+        }
+
+        .item-description {
+            color: #666;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        /* Palm tree decoration */
+        .palm-decoration {
+            position: absolute;
+            bottom: -50px;
+            right: -50px;
+            width: 200px;
+            height: 200px;
+            opacity: 0.1;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M50 90 L50 60 M30 30 Q50 40 70 30 M25 45 Q50 50 75 45 M20 60 Q50 60 80 60" stroke="currentColor" stroke-width="2" fill="none"/></svg>') no-repeat center;
+            background-size: contain;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .logo {
+                font-size: 2.5rem;
+            }
+
+            .nav-list {
+                gap: 10px;
+            }
+
+            .nav-item {
+                padding: 10px 16px;
+                font-size: 0.9rem;
+            }
+
+            .menu-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .section-title {
+                font-size: 2rem;
+            }
+        }
+
+        /* Loading Screen */
+        .loading {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--grove-green);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            flex-direction: column;
+        }
+
+        .loading-text {
+            color: white;
+            font-size: 3rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .loading-subtitle {
+            color: rgba(255,255,255,0.8);
+            font-size: 1.2rem;
+        }
+
+        /* Initial hidden state for animations */
+        .animate-on-load {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div class="loading" id="loading">
+        <div class="loading-text">GROVE</div>
+        <div class="loading-subtitle">قهوة فروف</div>
+    </div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div>
+                    <div class="logo animate-on-load">GROVE</div>
+                    <div class="tagline animate-on-load">قهوة فروف | Premium Coffee Experience</div>
+                </div>
+                <div class="hours animate-on-load">
+                    <div><strong>ساعات العمل</strong></div>
+                    <div>24 ساعة يومياً</div>
+                </div>
+            </div>
+        </div>
+        <div class="palm-decoration"></div>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="nav">
+        <div class="container">
+            <ul class="nav-list">
+                <li class="nav-item active animate-on-load" data-section="coffee">القهوة والمشروبات الساخنة</li>
+                <li class="nav-item animate-on-load" data-section="drinks">المشروبات الباردة</li>
+                <li class="nav-item animate-on-load" data-section="desserts">الحلويات والوجبات الخفيفة</li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Menu Sections -->
+    <main class="container">
+        <!-- Coffee Section -->
+        <section class="menu-section" id="coffee">
+            <h2 class="section-title animate-on-load">القهوة والمشروبات الساخنة</h2>
+            <div class="menu-grid">
+                <div class="menu-item animate-on-load">
+                    <div class="item-header">
+                        <div class="item-name">قهوة اليوم بارد</div>
+                        <div class="item-price">7.75 ر.س</div>
+                    </div>
+                    <div class="item-description">قهوة مختارة بعناية، محضرة بطريقة التقطير البارد لنكهة مميزة ومنعشة</div>
+                </div>
+
+                <div class="menu-item animate-on-load">
+                    <div class="item-header">
+                        <div class="item-name">قهوة اليوم حار</div>
+                        <div class="item-price">5.75 ر.س</div>
+                    </div>
+                    <div class="item-description">قهوة طازجة محمصة يومياً، تقدم ساخنة بنكهة غنية ورائحة عطرة</div>
+                </div>
+
+                <div class="menu-item animate-on-load">
+                    <div class="item-header">
+                        <div class="item-name">آيس كركديه</div>
+                        <div class="item-price">7.75 ر.س</div>
+                    </div>
+                    <div class="item-description">مشروب الكركديه المنعش، يقدم بارداً مع الثلج لطعم حامضي لذيذ</div>
+                </div>
+
+                <div class="menu-item animate-on-load">
+                    <div class="item-header">
+                        <div class="item-name">V60</div>
+                        <div class="item-price">12.75 ر.س</div>
+                    </div>
+                    <div class="item-description">قهوة مختصة محضرة بطريقة V60، تبرز النكهات الأصيلة للحبوب المختارة</div>
+                </div>
+
+                <div class="menu-item animate-on-load">
+                    <div class="item-header">
+                        <div class="item-name">آيس دريب</div>
+                        <div class="item-price">12.75 ر.س</div>
+                    </div>
+                    <div class="item-description">قهوة التقطير البارد المحضرة ببطء لمدة 12 ساعة للحصول على نكهة ناعمة</div>
+                </div>
+
+                <div class="menu-item animate-on-load">
+                    <div class="item-header">
+                        <div class="item-name">ماء</div>
+                        <div class="item-price">0.75 ر.س</div>
+                    </div>
+                    <div class="item-description">مياه نقية ومنعشة</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Drinks Section -->
+        <section class="menu-section hidden" id="drinks">
+            <h2 class="section-title">المشروبات الباردة</h2>
+            <div class="menu-grid">
+                <div class="menu-item">
+                    <div class="item-header">
+                        <div class="item-name">بانكيك</div>
+                        <div class="item-price">8.75 ر.س</div>
+                    </div>
+                    <div class="item-description">فطائر البانكيك الطرية والشهية، تقدم مع العسل والزبدة</div>
+                </div>
+
+                <div class="menu-item">
+                    <div class="item-header">
+                        <div class="item-name">فرنش توست</div>
+                        <div class="item-price">8.75 ر.س</div>
+                    </div>
+                    <div class="item-description">خبز التوست الفرنسي المقلي بالبيض والحليب، يقدم مع السكر البودرة</div>
+                </div>
+
+                <div class="menu-item">
+                    <div class="item-header">
+                        <div class="item-name">دونتس فروف</div>
+                        <div class="item-price">7.75 ر.س</div>
+                    </div>
+                    <div class="item-description">دونتس طازج محضر خصيصاً لقروف، بنكهات متنوعة ولذيذة</div>
+                </div>
+
+                <div class="menu-item">
+                    <div class="item-header">
+                        <div class="item-name">كوكيز</div>
+                        <div class="item-price">8.75 ر.س</div>
+                    </div>
+                    <div class="item-description">كوكيز مقرمش محضر بالشوكولاتة والمكسرات</div>
+                </div>
+
+                <div class="menu-item">
+                    <div class="item-header">
+                        <div class="item-name">بودينق</div>
+                        <div class="item-price">8.75 ر.س</div>
+                    </div>
+                    <div class="item-description">بودينق كريمي بنكهات مختلفة، محضر بأجود المكونات</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Desserts Section -->
+        <section class="menu-section hidden" id="desserts">
+            <h2 class="section-title">الحلويات والوجبات الخفيفة</h2>
+            <div class="menu-grid">
+                <div class="menu-item">
+                    <div class="item-header">
+                        <div class="item-name">فروف بانتس (قطعتين)</div>
+                        <div class="item-price">7.75 ر.س</div>
+                    </div>
+                    <div class="item-description">حلوى مميزة من إبداع قروف، قطعتان لذيذتان بنكهة فريدة</div>
+                </div>
+
+                <div class="menu-item">
+                    <div class="item-header">
+                        <div class="item-name">تشوكلت بار</div>
+                        <div class="item-price">7.75 ر.س</div>
+                    </div>
+                    <div class="item-description">لوح شوكولاتة فاخر بنكهة غنية وقوام كريمي</div>
+                </div>
+
+                <div class="menu-item">
+                    <div class="item-header">
+                        <div class="item-name">كرانشي (قطعتين)</div>
+                        <div class="item-price">7.75 ر.س</div>
+                    </div>
+                    <div class="item-description">حلوى مقرمشة بالشوكولاتة والمكسرات، قطعتان في العبوة</div>
+                </div>
+
+                <div class="menu-item">
+                    <div class="item-header">
+                        <div class="item-name">روكي زود (قطعتين)</div>
+                        <div class="item-price">7.75 ر.س</div>
+                    </div>
+                    <div class="item-description">حلوى الروكي رود الكلاسيكية بالمارشميلو والمكسرات</div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // GSAP Animations
+        document.addEventListener('DOMContentLoaded', function() {
+            // Loading Animation
+            gsap.to('#loading', {
+                opacity: 0,
+                duration: 1,
+                delay: 1.5,
+                onComplete: function() {
+                    document.getElementById('loading').style.display = 'none';
+                    initAnimations();
+                }
+            });
+
+            function initAnimations() {
+                // Header Animations
+                gsap.from('.logo', {
+                    y: -50,
+                    opacity: 0,
+                    duration: 1,
+                    ease: 'bounce.out'
+                });
+
+                gsap.from('.tagline', {
+                    y: 20,
+                    opacity: 0,
+                    duration: 0.8,
+                    delay: 0.3
+                });
+
+                gsap.from('.hours', {
+                    x: 50,
+                    opacity: 0,
+                    duration: 0.8,
+                    delay: 0.5
+                });
+
+                // Navigation Animation
+                gsap.from('.nav-item', {
+                    y: -30,
+                    opacity: 0,
+                    duration: 0.6,
+                    stagger: 0.1,
+                    delay: 0.8
+                });
+
+                // Menu Items Animation
+                gsap.from('.menu-item', {
+                    y: 50,
+                    opacity: 0,
+                    duration: 0.8,
+                    stagger: 0.1,
+                    delay: 1
+                });
+
+                // Section Title Animation
+                gsap.from('.section-title', {
+                    scale: 0.8,
+                    opacity: 0,
+                    duration: 0.8,
+                    delay: 0.7
+                });
+
+                // Floating animation for palm decoration
+                gsap.to('.palm-decoration', {
+                    y: -20,
+                    duration: 3,
+                    ease: 'power2.inOut',
+                    yoyo: true,
+                    repeat: -1
+                });
+            }
+
+            // Navigation Functionality
+            const navItems = document.querySelectorAll('.nav-item');
+            const sections = document.querySelectorAll('.menu-section');
+
+            navItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    // Remove active class from all nav items
+                    navItems.forEach(nav => nav.classList.remove('active'));
+                    
+                    // Add active class to clicked item
+                    this.classList.add('active');
+                    
+                    // Hide all sections
+                    sections.forEach(section => {
+                        section.classList.add('hidden');
+                    });
+                    
+                    // Show selected section
+                    const targetSection = this.getAttribute('data-section');
+                    const section = document.getElementById(targetSection);
+                    if (section) {
+                        section.classList.remove('hidden');
+                        
+                        // Animate section appearance
+                        gsap.from(section.querySelectorAll('.menu-item'), {
+                            y: 30,
+                            opacity: 0,
+                            duration: 0.6,
+                            stagger: 0.1
+                        });
+                        
+                        gsap.from(section.querySelector('.section-title'), {
+                            scale: 0.9,
+                            opacity: 0,
+                            duration: 0.5
+                        });
+                    }
+                });
+            });
+
+            // Menu Item Hover Effects
+            document.querySelectorAll('.menu-item').forEach(item => {
+                item.addEventListener('mouseenter', function() {
+                    gsap.to(this.querySelector('.item-price'), {
+                        scale: 1.1,
+                        duration: 0.3,
+                        ease: 'back.out(1.7)'
+                    });
+                });
+                
+                item.addEventListener('mouseleave', function() {
+                    gsap.to(this.querySelector('.item-price'), {
+                        scale: 1,
+                        duration: 0.3
+                    });
+                });
+            });
+
+            // Parallax Effect for Header
+            window.addEventListener('scroll', function() {
+                const scrolled = window.pageYOffset;
+                const parallax = document.querySelector('.header');
+                const speed = scrolled * 0.3;
+                
+                gsap.to(parallax, {
+                    transform: `translateY(${speed}px)`,
+                    duration: 0.1
+                });
+            });
+        });
+    </script>
+</body>
+</html>
+
